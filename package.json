@@ -13,10 +13,11 @@
     "./urn": "./src/urn.mjs",
     "./epistemic": "./src/epistemic.mjs",
     "./ecosystem-audit": "./src/ecosystem-audit.mjs",
+    "./scholarguard": "./src/scholarguard.mjs",
     "./schema/evidence-envelope": "./schema/evidence-envelope.schema.json"
   },
   "scripts": {
-    "check": "node --check src/index.mjs && node --check src/urn.mjs && node --check src/epistemic.mjs && node --check src/ecosystem-audit.mjs && node --check worker/federated-mcp-worker.mjs && node --check scripts/verify-core.mjs && node --check tests/core.test.mjs && node --check tests/federated-mcp.test.mjs",
+    "check": "node --check src/index.mjs && node --check src/urn.mjs && node --check src/epistemic.mjs && node --check src/ecosystem-audit.mjs && node --check src/scholarguard.mjs && node --check worker/federated-mcp-worker.mjs && node --check api/open-api-worker.mjs && node --check scripts/verify-core.mjs && node --check tests/core.test.mjs && node --check tests/federated-mcp.test.mjs && node --check tests/scholarguard.test.mjs && node --check tests/open-api.test.mjs",
     "test": "node --test tests/*.test.mjs",
     "verify": "npm run check && npm test && node scripts/verify-core.mjs"
   },

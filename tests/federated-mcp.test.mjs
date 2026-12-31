@@ -174,7 +174,11 @@ test('federated Worker prefers Cloudflare Service Bindings when configured', asy
   };
 
   const health = await (await handler(new Request('https://mcp.lankaatlas.org/health'), env)).json();
-  assert.deepEqual(health.transport_mode, { lanka: 'service_binding', dhamma: 'service_binding' });
+  assert.deepEqual(health.transport_mode, {
+    lanka: 'service_binding',
+    dhamma: 'service_binding',
+    inscriptions: 'unconfigured',
+  });
 
   const lankaRes = await (
     await handler(

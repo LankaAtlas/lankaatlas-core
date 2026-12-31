@@ -23,6 +23,10 @@
     {
       "binding": "DHAMMA_MCP",
       "service": "dhamma-research-mcp"
+    },
+    {
+      "binding": "INSCRIPTION_MCP",
+      "service": "lankaatlas-inscription-mcp"
     }
   ]
 }

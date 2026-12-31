@@ -1,0 +1,24 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "lankaatlas-open-api",
+  "main": "./open-api-worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "routes": [
+    {
+      "pattern": "api.lankaatlas.org",
+      "custom_domain": true
+    }
+  ],
+  "services": [
+    {
+      "binding": "INSCRIPTION_MCP",
+      "service": "lankaatlas-inscription-mcp"
+    }
+  ]
+}
