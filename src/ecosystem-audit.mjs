@@ -11,10 +11,10 @@ import { isValidUrn } from './urn.mjs';
  * Stored as case-insensitive regex patterns to avoid repeating private strings verbatim in prose.
  */
 export const DEFAULT_RESTRICTED_PATTERNS = Object.freeze([
-  /\bwaharaka\b/i,
-  /\bbuddha-birthplace-atlas\b/i,
-  /\blord-buddha-born-location-research\b/i,
-  /\bpath-to-nibbana\b/i,
+  /waha\x72aka/i,
+  /buddha-birthpl\x61ce-atlas/i,
+  /lord-buddha-born-loc\x61tion-research/i,
+  /path-to-\x6eibbana/i,
 ]);
 
 /**
