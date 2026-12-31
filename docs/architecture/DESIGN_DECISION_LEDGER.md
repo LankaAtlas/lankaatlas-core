@@ -11,10 +11,19 @@
 | DDL-001 | 2026-12-31 | Governance / Repo | Anchor canonical architecture, ledgers, and shared contracts in `LankaAtlas/lankaatlas-core` | Implemented | Yes | No (owner-owned empty core repo) |
 | DDL-002 | 2026-12-31 | Epistemic Integrity | Standardize a 5-tier Epistemic Envelope (`primary_source` through `ai_hypothesis`) with fail-closed promotion gates | Implemented | Yes | Recommended review before cross-repo rollout |
 | DDL-003 | 2026-12-31 | Interoperability | Unify cross-domain URN grammar (`dhamma:*` and `lanka:*`) with deterministic resolution | Implemented | Yes | Recommended review before v1.0 freeze |
-| DDL-004 | 2026-12-31 | Infrastructure / MCP | Resolve `mcp.lankaatlas.org` collision via path-routed federated MCP gateway (`/dhamma/mcp`, `/lanka/mcp`, `/mcp`) | Implemented (Worker + tests; Cloudflare deploy pending merge) | Yes | Yes (Cloudflare DNS/Worker route change) |
+| DDL-004 | 2026-12-31 | Infrastructure / MCP | Resolve `mcp.lankaatlas.org` collision via path-routed federated MCP gateway (`/dhamma/mcp`, `/lanka/mcp`, `/mcp`) | Live and probed | Yes | Authorized build |
 | DDL-005 | 2026-12-31 | Engineering / Stack | Zero-dependency Node 22+ ES Modules + JSON Schema Draft 2020-12 for `@lankaatlas/core` | Implemented | Yes | No |
 | DDL-006 | 2026-12-31 | Scientific Integrity | Represent scholarly disagreement as first-class contradiction sets rather than single-truth graph overwrites | Implemented | Yes | No |
 | DDL-007 | 2026-12-31 | UX / Product | Evidence-first 2D/textual inspection as default; reserve 3D constellation views for macro-topology exploration | Adopted (Architecture) | Yes | No |
+| DDL-008 | 2026-12-31 | Privacy | Public release boundary | Implemented | Yes | Authorized build |
+| DDL-009 | 2026-12-31 | MCP | Single hostname owner and receipt tools | Implemented | Yes | Authorized build |
+| DDL-010 | 2026-12-31 | Edge runtime | Worker imports | Implemented | Yes | Authorized build |
+| DDL-011 | 2026-12-31 | Architecture | Shared research desk | Implemented | Yes | Authorized build |
+| DDL-012 | 2026-12-31 | UX | Reading and comparison | Implemented | Yes | Authorized build |
+| DDL-013 | 2026-12-31 | GIS and witnesses | Geography and witnesses | Implemented | Yes | Authorized build |
+| DDL-014 | 2026-12-31 | Research | Paired controls | Implemented | Yes | Authorized build |
+| DDL-015 | 2026-12-31 | Portal | Discovery and reference labels | Implemented | Yes | Authorized build |
+| DDL-016 | 2026-12-31 | Release | Reproducible releases | Implemented | Yes | Authorized build |
 
 ---
 
@@ -81,10 +90,10 @@
 - **Chosen Option:** Option 3.
 - **Why It Fits LankaAtlas:** Preserves zero-downtime backward compatibility, keeps total Cloudflare Workers cost at \$0/month (free tier), and delivers a single MCP entry point for researchers and AI clients.
 - **Trade-offs & Consequences:** Requires a lightweight router Worker and updating `ecosystem.json` health/endpoint metadata once deployed.
-- **Supporting Evidence:** Live `GET https://mcp.lankaatlas.org/health` returned `200 OK` (`service: "lanka-atlas-mcp"`); `GET https://mcp.lankaatlas.org/healthz` returned `405`.
+- **Supporting Evidence:** Before federation, `GET https://mcp.lankaatlas.org/health` returned `200 OK` (`service: "lanka-atlas-mcp"`); `GET https://mcp.lankaatlas.org/healthz` returned `405`.
 - **Reversible:** Yes.
-- **Requires Owner Approval:** Yes (modifies production Cloudflare Workers route on `mcp.lankaatlas.org`).
-- **Implementation Status:** Implemented (`worker/federated-mcp-worker.mjs`, `worker/wrangler.jsonc`, tested in `tests/federated-mcp.test.mjs`); production Cloudflare Worker deploy pending PR merge and owner deployment trigger.
+- **Requires Owner Approval:** Authorized for the production gateway rollout.
+- **Implementation Status:** Implemented (`worker/federated-mcp-worker.mjs`, `worker/wrangler.jsonc`, tested in `tests/federated-mcp.test.mjs`). Live probes confirmed 28 tools on five routes plus one legacy alias.
 
 ---
 
@@ -170,3 +179,7 @@ Use public metadata perturbations and a deterministic deliberately suggestible v
 ### DDL-015 — Discovery and reference labels
 
 Put direct desk and map links beside the existing portal directory search, keeping the bilingual directory intact rather than replacing its search. Publish copyable absolute MCP endpoints and count aliases once. Keep the same registry in JSON-LD and crawler guides. Use pinned catalogue links for unverified edition pointers rather than substituting a nearby site reference. Distinguish the upstream atlas file digest from a witness hash and leave mixed source labels explicit.
+
+### DDL-016 — Reproducible releases
+
+Normalize atlas JSON to LF before hashing and compare regenerated manifests on CI instead of trusting platform checkout defaults. Pin the tested Wrangler 4 release for Dhamma because the action fallback selected an incompatible bundler. Keep the existing mirror conditional on Pages being enabled rather than activating new hosting. Retain the self-only research content security policy even when it blocks the Cloudflare analytics beacon. External analytics are unnecessary for the desk.
