@@ -217,8 +217,12 @@ export function createFederatedMcpHandler({ fetchImpl = fetch } = {}) {
           dhamma: '/dhamma/mcp',
         },
         upstreams_configured: {
-          lanka: Boolean(env.LANKA_MCP_UPSTREAM),
-          dhamma: Boolean(env.DHAMMA_MCP_UPSTREAM),
+          lanka: Boolean(env.LANKA_MCP || env.LANKA_MCP_UPSTREAM),
+          dhamma: Boolean(env.DHAMMA_MCP || env.DHAMMA_MCP_UPSTREAM),
+        },
+        transport_mode: {
+          lanka: env.LANKA_MCP ? 'service_binding' : (env.LANKA_MCP_UPSTREAM ? 'http_proxy' : 'unconfigured'),
+          dhamma: env.DHAMMA_MCP ? 'service_binding' : (env.DHAMMA_MCP_UPSTREAM ? 'http_proxy' : 'unconfigured'),
         },
         core_tool_count: CORE_TOOLS.length,
       });
@@ -242,11 +246,26 @@ export function createFederatedMcpHandler({ fetchImpl = fetch } = {}) {
       return jsonResponse(reply, 200, { 'x-lankaatlas-federated-route': 'core' });
     }
 
-    // Proxied domain MCP routes
+    // Proxied domain MCP routes (prefers zero-hop Cloudflare Service Bindings, falls back to HTTPS URL)
     const routeMap = {
-      '/lanka/mcp': { name: 'lanka', upstream: env.LANKA_MCP_UPSTREAM },
-      '/api/mcp': { name: 'lanka', upstream: env.LANKA_MCP_UPSTREAM },
-      '/dhamma/mcp': { name: 'dhamma', upstream: env.DHAMMA_MCP_UPSTREAM },
+      '/lanka/mcp': {
+        name: 'lanka',
+        binding: env.LANKA_MCP,
+        bindingUrl: 'https://lanka-atlas-mcp.internal/api/mcp',
+        upstream: env.LANKA_MCP_UPSTREAM,
+      },
+      '/api/mcp': {
+        name: 'lanka',
+        binding: env.LANKA_MCP,
+        bindingUrl: 'https://lanka-atlas-mcp.internal/api/mcp',
+        upstream: env.LANKA_MCP_UPSTREAM,
+      },
+      '/dhamma/mcp': {
+        name: 'dhamma',
+        binding: env.DHAMMA_MCP,
+        bindingUrl: 'https://dhamma-research-mcp.internal/mcp',
+        upstream: env.DHAMMA_MCP_UPSTREAM,
+      },
     };
     const target = routeMap[url.pathname];
     if (target) {
@@ -257,7 +276,7 @@ export function createFederatedMcpHandler({ fetchImpl = fetch } = {}) {
           { allow: 'POST, OPTIONS' }
         );
       }
-      if (!target.upstream) {
+      if (!target.binding && !target.upstream) {
         return jsonResponse(
           { error: `Upstream MCP backend for route "${target.name}" is not configured.` },
           503,
@@ -267,11 +286,14 @@ export function createFederatedMcpHandler({ fetchImpl = fetch } = {}) {
       const body = await readBoundedJsonBody(request);
       if (body.errorResponse) return body.errorResponse;
 
-      const upstreamResp = await fetchImpl(target.upstream, {
+      const upstreamInit = {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: body.rawText,
-      });
+      };
+      const upstreamResp = target.binding
+        ? await target.binding.fetch(new Request(target.bindingUrl, upstreamInit))
+        : await fetchImpl(target.upstream, upstreamInit);
       const respText = await upstreamResp.text();
       return new Response(respText, {
         status: upstreamResp.status,

@@ -148,3 +148,56 @@ test('federated Worker proxies /lanka/mcp, /api/mcp, and /dhamma/mcp and fails c
   );
   assert.equal(oversized.status, 413);
 });
+
+test('federated Worker prefers Cloudflare Service Bindings when configured', async () => {
+  const handler = createFederatedMcpHandler();
+  const bindingCalls = [];
+  const env = {
+    LANKA_MCP: {
+      fetch: async (req) => {
+        bindingCalls.push(new URL(req.url).pathname);
+        return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: { via: 'lanka_binding' } }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      },
+    },
+    DHAMMA_MCP: {
+      fetch: async (req) => {
+        bindingCalls.push(new URL(req.url).pathname);
+        return new Response(JSON.stringify({ jsonrpc: '2.0', id: 2, result: { via: 'dhamma_binding' } }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      },
+    },
+  };
+
+  const health = await (await handler(new Request('https://mcp.lankaatlas.org/health'), env)).json();
+  assert.deepEqual(health.transport_mode, { lanka: 'service_binding', dhamma: 'service_binding' });
+
+  const lankaRes = await (
+    await handler(
+      new Request('https://mcp.lankaatlas.org/api/mcp', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+      }),
+      env
+    )
+  ).json();
+  assert.equal(lankaRes.result.via, 'lanka_binding');
+
+  const dhammaRes = await (
+    await handler(
+      new Request('https://mcp.lankaatlas.org/dhamma/mcp', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }),
+      }),
+      env
+    )
+  ).json();
+  assert.equal(dhammaRes.result.via, 'dhamma_binding');
+  assert.deepEqual(bindingCalls, ['/api/mcp', '/mcp']);
+});
