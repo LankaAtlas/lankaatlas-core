@@ -140,3 +140,7 @@
 ### DDL-008 — Public release boundary
 
 Scan tracked inputs and staged assets with one commit-pinned core command. Reject symlinks, common secret formats, restricted names and opaque document uploads. A manifest-only check misses UI links, and copied deny lists drift. Pattern checks cannot establish licensing or detect arbitrary private prose, so new dataset adapters also select named public fields and lock input hashes. Keep restricted examples encoded in scanner tests to avoid publishing literal identifiers.
+
+### DDL-009 — Single hostname owner and receipt tools
+
+Remove competing custom domains on both older backends. Keep the graph adapter in core beside the gateway, avoiding a fourth public deployment pipeline or a fork of the historical graph. Three paginated read-only tools share a pinned projection, with inferred and explicit edges filterable together. Separate endpoints per relation would fragment discovery. Keep legacy Lanka routing and use normalized whole-word fingerprints instead of raw quotation patterns for Dhamma matching. This trades partial-word matches for privacy.

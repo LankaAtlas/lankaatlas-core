@@ -49,7 +49,7 @@ export const URN_REGISTRY = Object.freeze({
     kind: 'inscription',
     domain: 'maps.lankaatlas.org',
     repo: 'https://github.com/LankaAtlas/inscription-knowledge-graph',
-    mcpRoute: 'https://mcp.lankaatlas.org/lanka/mcp',
+    mcpRoute: 'https://mcp.lankaatlas.org/inscriptions/mcp',
     buildUrl: (id) => `https://maps.lankaatlas.org/?inscription=${encodeURIComponent(id)}`,
   },
   'lanka:reign': {
@@ -57,7 +57,7 @@ export const URN_REGISTRY = Object.freeze({
     kind: 'reign',
     domain: 'history.lankaatlas.org',
     repo: 'https://github.com/chamarairesh1982/mahavamsa-graph',
-    mcpRoute: 'https://mcp.lankaatlas.org/lanka/mcp',
+    mcpRoute: 'https://mcp.lankaatlas.org/chronicles/mcp',
     buildUrl: (id) => `https://history.lankaatlas.org/?reign=${encodeURIComponent(id)}`,
   },
   'lanka:chronicle': {
@@ -65,7 +65,7 @@ export const URN_REGISTRY = Object.freeze({
     kind: 'chronicle',
     domain: 'history.lankaatlas.org',
     repo: 'https://github.com/chamarairesh1982/mahavamsa-graph',
-    mcpRoute: 'https://mcp.lankaatlas.org/lanka/mcp',
+    mcpRoute: 'https://mcp.lankaatlas.org/chronicles/mcp',
     buildUrl: (id) => `https://history.lankaatlas.org/?chronicle=${encodeURIComponent(id)}`,
   },
   'lanka:manuscript': {

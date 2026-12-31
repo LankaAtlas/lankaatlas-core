@@ -27,6 +27,10 @@
     {
       "binding": "INSCRIPTION_MCP",
       "service": "lankaatlas-inscription-mcp"
+    },
+    {
+      "binding": "CHRONICLE_MCP",
+      "service": "mahavamsa-graph-mcp"
     }
   ]
 }
