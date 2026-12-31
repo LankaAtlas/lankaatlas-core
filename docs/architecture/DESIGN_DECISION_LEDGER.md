@@ -144,3 +144,9 @@ Scan tracked inputs and staged assets with one commit-pinned core command. Rejec
 ### DDL-009 — Single hostname owner and receipt tools
 
 Remove competing custom domains on both older backends. Keep the graph adapter in core beside the gateway, avoiding a fourth public deployment pipeline or a fork of the historical graph. Three paginated read-only tools share a pinned projection, with inferred and explicit edges filterable together. Separate endpoints per relation would fragment discovery. Keep legacy Lanka routing and use normalized whole-word fingerprints instead of raw quotation patterns for Dhamma matching. This trades partial-word matches for privacy.
+
+### DDL-010 — Worker imports
+
+Import only the URN and epistemic modules at the edge. Cloudflare rejected the package barrel because it included Node crypto from ScholarGuard. Keep verification at build time instead of enabling Node compatibility across the gateway.
+
+Classify each receipt independently and mark calendar estimates as modern scholarship. A single chronicle label would obscure the modern dating sources.

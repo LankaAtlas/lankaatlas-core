@@ -24,6 +24,10 @@ const {nodes,edges}=data.graph
 const project=({id,name_en,name_si,aliases,citations,dynasty_id,reign_start,reign_end})=>({id,name_en,name_si,aliases,citations,dynasty_id,reign_start,reign_end})
 const graph={source:sources.graph,reigns:nodes.filter(n=>n.type==='Monarch').map(project),dynasties:nodes.filter(n=>n.type==='Dynasty').map(project),
   edges:edges.map(({id,source,target,type,evidence_type,citations})=>({id,source,target,type,evidence_type,citations}))}
+for(const row of [...graph.reigns,...graph.dynasties,...graph.edges]){
+  if(row.reign_start!=null)row.date_tier='modern_scholarship'
+  for(const c of row.citations)c.epistemic_tier=['Mahavamsa','Culavamsa'].includes(c.work)?'commentarial_chronicle':'modern_scholarship'
+}
 function emit(path,x){
   const raw=JSON.stringify(x)+'\n'
   if(!scanForPrivateBoundaryLeaks(raw).clean)throw Error('Boundary')
