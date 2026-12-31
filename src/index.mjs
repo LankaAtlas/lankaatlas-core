@@ -21,3 +21,10 @@ export {
   scanForPrivateBoundaryLeaks,
   auditEcosystemManifest,
 } from './ecosystem-audit.mjs';
+
+export {
+  SCHOLAR_VISIBILITY,
+  prepareScholarlyBrief,
+  extractVerifierPayload,
+  computeVerificationMetrics,
+} from './scholarguard.mjs';

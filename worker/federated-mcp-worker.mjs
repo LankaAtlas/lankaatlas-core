@@ -113,6 +113,7 @@ function callCoreTool(name, args = {}) {
         lanka_atlas: '/lanka/mcp',
         lanka_atlas_legacy_alias: '/api/mcp',
         dhamma_research: '/dhamma/mcp',
+        inscriptions: '/inscriptions/mcp',
         health: ['/health', '/healthz'],
       },
       urn_kinds: Object.keys(URN_REGISTRY),
@@ -215,14 +216,17 @@ export function createFederatedMcpHandler({ fetchImpl = fetch } = {}) {
           lanka: '/lanka/mcp',
           lanka_legacy: '/api/mcp',
           dhamma: '/dhamma/mcp',
+          inscriptions: '/inscriptions/mcp',
         },
         upstreams_configured: {
           lanka: Boolean(env.LANKA_MCP || env.LANKA_MCP_UPSTREAM),
           dhamma: Boolean(env.DHAMMA_MCP || env.DHAMMA_MCP_UPSTREAM),
+          inscriptions: Boolean(env.INSCRIPTION_MCP || env.INSCRIPTION_MCP_UPSTREAM),
         },
         transport_mode: {
           lanka: env.LANKA_MCP ? 'service_binding' : (env.LANKA_MCP_UPSTREAM ? 'http_proxy' : 'unconfigured'),
           dhamma: env.DHAMMA_MCP ? 'service_binding' : (env.DHAMMA_MCP_UPSTREAM ? 'http_proxy' : 'unconfigured'),
+          inscriptions: env.INSCRIPTION_MCP ? 'service_binding' : (env.INSCRIPTION_MCP_UPSTREAM ? 'http_proxy' : 'unconfigured'),
         },
         core_tool_count: CORE_TOOLS.length,
       });
@@ -265,6 +269,12 @@ export function createFederatedMcpHandler({ fetchImpl = fetch } = {}) {
         binding: env.DHAMMA_MCP,
         bindingUrl: 'https://dhamma-research-mcp.internal/mcp',
         upstream: env.DHAMMA_MCP_UPSTREAM,
+      },
+      '/inscriptions/mcp': {
+        name: 'inscriptions',
+        binding: env.INSCRIPTION_MCP,
+        bindingUrl: 'https://lankaatlas-inscription-mcp.internal/mcp',
+        upstream: env.INSCRIPTION_MCP_UPSTREAM,
       },
     };
     const target = routeMap[url.pathname];
