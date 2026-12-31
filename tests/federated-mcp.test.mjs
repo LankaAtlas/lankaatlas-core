@@ -1,0 +1,150 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createFederatedMcpHandler, CORE_TOOLS } from '../worker/federated-mcp-worker.mjs';
+
+const VALID_SHA = 'b'.repeat(64);
+
+test('federated MCP Worker serves 200 OK on both /health and /healthz', async () => {
+  const handler = createFederatedMcpHandler();
+  for (const path of ['/', '/health', '/healthz']) {
+    const res = await handler(new Request(`https://mcp.lankaatlas.org${path}`, { method: 'GET' }), {
+      LANKA_MCP_UPSTREAM: 'https://example.invalid/lanka',
+      DHAMMA_MCP_UPSTREAM: 'https://example.invalid/dhamma',
+    });
+    assert.equal(res.status, 200, `Expected 200 on ${path}`);
+    const body = await res.json();
+    assert.equal(body.status, 'ok');
+    assert.equal(body.ok, true);
+    assert.equal(body.core_tool_count, CORE_TOOLS.length);
+    assert.equal(body.upstreams_configured.lanka, true);
+    assert.equal(body.upstreams_configured.dhamma, true);
+  }
+});
+
+test('federated /mcp handles initialize, tools/list, resolve_urn, and validate_evidence_envelope', async () => {
+  const handler = createFederatedMcpHandler();
+
+  const listRes = await handler(
+    new Request('https://mcp.lankaatlas.org/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+    })
+  );
+  assert.equal(listRes.status, 200);
+  const listJson = await listRes.json();
+  assert.equal(listJson.result.tools.length, 4);
+
+  const urnRes = await handler(
+    new Request('https://mcp.lankaatlas.org/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 2,
+        method: 'tools/call',
+        params: { name: 'resolve_urn', arguments: { urn: 'lanka:inscription/lk_vallipuram' } },
+      }),
+    })
+  );
+  assert.equal(urnRes.status, 200);
+  const urnPayload = JSON.parse((await urnRes.json()).result.content[0].text);
+  assert.equal(urnPayload.domain, 'maps.lankaatlas.org');
+  assert.equal(urnPayload.mcpRoute, 'https://mcp.lankaatlas.org/lanka/mcp');
+
+  const envRes = await handler(
+    new Request('https://mcp.lankaatlas.org/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 3,
+        method: 'tools/call',
+        params: {
+          name: 'validate_evidence_envelope',
+          arguments: {
+            envelope: {
+              schema_version: 1,
+              claim_id: 'claim:test-mcp-01',
+              subject_urn: 'lanka:inscription/lk_vallipuram',
+              predicate: 'script_period',
+              object_value: 'Later Brahmi (1st-2nd c. CE)',
+              epistemic_tier: 'primary_source',
+              verification_status: 'verified',
+              quote_free: true,
+              source_receipts: [
+                {
+                  edition_id: 'siddham-ob03160',
+                  locator: 'OB03160',
+                  source_url: 'https://lankaatlas.org/',
+                  sha256: VALID_SHA,
+                  witness_tier: 'primary_source',
+                },
+              ],
+            },
+          },
+        },
+      }),
+    })
+  );
+  assert.equal(envRes.status, 200);
+  const envPayload = JSON.parse((await envRes.json()).result.content[0].text);
+  assert.equal(envPayload.valid, true);
+});
+
+test('federated Worker proxies /lanka/mcp, /api/mcp, and /dhamma/mcp and fails closed when unconfigured', async () => {
+  const seen = [];
+  const mockFetch = async (url, init) => {
+    seen.push({ url, body: init.body });
+    return new Response(JSON.stringify({ jsonrpc: '2.0', id: 9, result: { upstream: url } }), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    });
+  };
+  const handler = createFederatedMcpHandler({ fetchImpl: mockFetch });
+  const env = {
+    LANKA_MCP_UPSTREAM: 'https://upstream.local/lanka',
+    DHAMMA_MCP_UPSTREAM: 'https://upstream.local/dhamma',
+  };
+
+  for (const [path, expectedRoute, expectedUrl] of [
+    ['/lanka/mcp', 'lanka', 'https://upstream.local/lanka'],
+    ['/api/mcp', 'lanka', 'https://upstream.local/lanka'],
+    ['/dhamma/mcp', 'dhamma', 'https://upstream.local/dhamma'],
+  ]) {
+    const res = await handler(
+      new Request(`https://mcp.lankaatlas.org${path}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 9, method: 'tools/list' }),
+      }),
+      env
+    );
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('x-lankaatlas-federated-route'), expectedRoute);
+    const data = await res.json();
+    assert.equal(data.result.upstream, expectedUrl);
+  }
+  assert.equal(seen.length, 3);
+
+  // Unconfigured upstream fails closed with 503
+  const missing = await handler(
+    new Request('https://mcp.lankaatlas.org/dhamma/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+    }),
+    {}
+  );
+  assert.equal(missing.status, 503);
+
+  // Oversized body (>16 KiB) rejected with 413
+  const oversized = await handler(
+    new Request('https://mcp.lankaatlas.org/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'x', params: { pad: 'a'.repeat(17000) } }),
+    })
+  );
+  assert.equal(oversized.status, 413);
+});

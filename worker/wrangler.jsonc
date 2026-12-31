@@ -1,0 +1,22 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "lankaatlas-federated-mcp",
+  "main": "./federated-mcp-worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "routes": [
+    {
+      "pattern": "mcp.lankaatlas.org",
+      "custom_domain": true
+    }
+  ],
+  "vars": {
+    "LANKA_MCP_UPSTREAM": "https://lanka-atlas-mcp.chamara-iresh.workers.dev/api/mcp",
+    "DHAMMA_MCP_UPSTREAM": "https://dhamma-research-mcp.chamara-iresh.workers.dev/mcp"
+  }
+}
