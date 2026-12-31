@@ -1,6 +1,6 @@
 # LankaAtlas Core (`@lankaatlas/core`)
 
-> **Canonical interoperability contracts, 5-tier epistemic provenance gates, cross-domain URN registry, and architecture ledgers for the [LankaAtlas](https://lankaatlas.org/) open digital humanities & AI research ecosystem.**
+> **Status:** Active v0.1 (Public · MIT) — Canonical interoperability contracts, 5-tier epistemic provenance gates, cross-domain URN registry, shared spatial open-data primitives, and architecture ledgers for the [**LankaAtlas.org**](https://lankaatlas.org/) ecosystem.
 
 ## What Lives Here
 
@@ -15,6 +15,25 @@
    - [Architecture Decision Records (ADRs)](docs/architecture/ARCHITECTURE_DECISIONS.md)
    - [Global State-of-the-Art Research & Moonshot Opportunities](docs/research/RESEARCH_OPPORTUNITIES.md)
    - [LankaAtlas Moonshot Roadmap (Phases 0–5)](docs/roadmap/LANKAATLAS_MOONSHOT_ROADMAP.md)
+
+## Ecosystem Links
+
+- **Main Portal:** https://lankaatlas.org/
+- **DhammaAtlas & Quote Verifier:** https://dhamma.lankaatlas.org/ ([`/verify/`](https://dhamma.lankaatlas.org/verify/))
+- **Buddhist Historical Atlas:** https://history.lankaatlas.org/
+- **Public Read-Only MCP Endpoint (No API Key):** https://mcp.lankaatlas.org/api/mcp ([Health](https://mcp.lankaatlas.org/health))
+- **Planned Subdomains:** `maps.lankaatlas.org`, `api.lankaatlas.org`
+
+## Scope & Design Principles
+
+- **Evidence-Tiered Geography & Texts:** Distinguish early canonical attestations, chronicle traditions (*Dīpavaṃsa*, *Mahāvaṃsa*, *Cūḷavaṃsa*), epigraphic records, modern scholarship, and AI hypotheses with explicit epistemic tiers and provenance receipts.
+- **Stable URN Grammar:** Align textual, geographic, and epigraphic entities across `dhamma:*` and `lanka:*` namespaces.
+- **Zero-Lock-In Open Data:** Versioned JSON / GeoJSON schemas with deterministic SHA-256 verification.
+
+## Machine-Readable & AI Access
+
+- **Ecosystem AI Discovery:** [`https://lankaatlas.org/llms.txt`](https://lankaatlas.org/llms.txt) · [`https://lankaatlas.org/llms-full.txt`](https://lankaatlas.org/llms-full.txt) · [`https://lankaatlas.org/ecosystem.json`](https://lankaatlas.org/ecosystem.json)
+- **Ecosystem Sitemap:** [`https://lankaatlas.org/sitemap.xml`](https://lankaatlas.org/sitemap.xml)
 
 ## Quick Start & Verification
 
