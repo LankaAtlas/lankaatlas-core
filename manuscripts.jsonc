@@ -1,0 +1,14 @@
+{
+  "name": "lankaatlas-manuscripts",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./out/manuscripts"
+  },
+  "routes": [
+    {
+      "pattern": "manuscripts.lankaatlas.org",
+      "custom_domain": true
+    }
+  ]
+}
