@@ -114,6 +114,7 @@ function callCoreTool(name, args = {}) {
         lanka_atlas_legacy_alias: '/api/mcp',
         dhamma_research: '/dhamma/mcp',
         inscriptions: '/inscriptions/mcp',
+        chronicles: '/chronicles/mcp',
         health: ['/health', '/healthz'],
       },
       urn_kinds: Object.keys(URN_REGISTRY),
@@ -175,12 +176,24 @@ function dispatchCoreJsonRpc(req) {
   return { jsonrpc: '2.0', id, error: { code: -32601, message: `Method not found: ${method}` } };
 }
 
-async function readBoundedJsonBody(request) {
+export async function readBoundedJsonBody(request) {
   const contentType = (request.headers.get('content-type') || '').toLowerCase();
   if (!contentType.includes('application/json')) {
     return { errorResponse: jsonResponse({ error: 'Expected Content-Type: application/json.' }, 415) };
   }
-  const rawText = await request.text();
+  const reader = request.body?.getReader();
+  const decoder = new TextDecoder();
+  let rawText = '', size = 0;
+  while (reader) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if ((size += value.length) > MAX_BODY_BYTES) {
+      await reader.cancel();
+      return { errorResponse: jsonResponse({error:'Request too large'},413) };
+    }
+    rawText += decoder.decode(value,{stream:true});
+  }
+  rawText += decoder.decode();
   if (new TextEncoder().encode(rawText).byteLength > MAX_BODY_BYTES) {
     return { errorResponse: jsonResponse({ error: 'Request body exceeds 16 KiB limit.' }, 413) };
   }
@@ -217,13 +230,16 @@ export function createFederatedMcpHandler({ fetchImpl = fetch } = {}) {
           lanka_legacy: '/api/mcp',
           dhamma: '/dhamma/mcp',
           inscriptions: '/inscriptions/mcp',
+        chronicles: '/chronicles/mcp',
         },
         upstreams_configured: {
+          chronicles: Boolean(env.CHRONICLE_MCP),
           lanka: Boolean(env.LANKA_MCP || env.LANKA_MCP_UPSTREAM),
           dhamma: Boolean(env.DHAMMA_MCP || env.DHAMMA_MCP_UPSTREAM),
           inscriptions: Boolean(env.INSCRIPTION_MCP || env.INSCRIPTION_MCP_UPSTREAM),
         },
         transport_mode: {
+          chronicles: env.CHRONICLE_MCP ? 'service_binding' : 'unconfigured',
           lanka: env.LANKA_MCP ? 'service_binding' : (env.LANKA_MCP_UPSTREAM ? 'http_proxy' : 'unconfigured'),
           dhamma: env.DHAMMA_MCP ? 'service_binding' : (env.DHAMMA_MCP_UPSTREAM ? 'http_proxy' : 'unconfigured'),
           inscriptions: env.INSCRIPTION_MCP ? 'service_binding' : (env.INSCRIPTION_MCP_UPSTREAM ? 'http_proxy' : 'unconfigured'),
@@ -270,6 +286,7 @@ export function createFederatedMcpHandler({ fetchImpl = fetch } = {}) {
         bindingUrl: 'https://dhamma-research-mcp.internal/mcp',
         upstream: env.DHAMMA_MCP_UPSTREAM,
       },
+      '/chronicles/mcp': { name: 'chronicles', binding: env.CHRONICLE_MCP, bindingUrl: 'https://chronicles.internal/mcp' },
       '/inscriptions/mcp': {
         name: 'inscriptions',
         binding: env.INSCRIPTION_MCP,

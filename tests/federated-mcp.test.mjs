@@ -50,7 +50,7 @@ test('federated /mcp handles initialize, tools/list, resolve_urn, and validate_e
   assert.equal(urnRes.status, 200);
   const urnPayload = JSON.parse((await urnRes.json()).result.content[0].text);
   assert.equal(urnPayload.domain, 'maps.lankaatlas.org');
-  assert.equal(urnPayload.mcpRoute, 'https://mcp.lankaatlas.org/lanka/mcp');
+  assert.equal(urnPayload.mcpRoute, 'https://mcp.lankaatlas.org/inscriptions/mcp');
 
   const envRes = await handler(
     new Request('https://mcp.lankaatlas.org/mcp', {
@@ -177,7 +177,7 @@ test('federated Worker prefers Cloudflare Service Bindings when configured', asy
   assert.deepEqual(health.transport_mode, {
     lanka: 'service_binding',
     dhamma: 'service_binding',
-    inscriptions: 'unconfigured',
+    inscriptions: 'unconfigured', chronicles: 'unconfigured',
   });
 
   const lankaRes = await (
