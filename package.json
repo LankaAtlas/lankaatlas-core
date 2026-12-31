@@ -1,0 +1,26 @@
+{
+  "name": "@lankaatlas/core",
+  "version": "0.1.0",
+  "description": "Zero-dependency epistemic provenance contracts, cross-domain URN resolver, contradiction detector, and privacy-boundary verifier for the LankaAtlas ecosystem.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LankaAtlas/lankaatlas-core.git"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./urn": "./src/urn.mjs",
+    "./epistemic": "./src/epistemic.mjs",
+    "./ecosystem-audit": "./src/ecosystem-audit.mjs",
+    "./schema/evidence-envelope": "./schema/evidence-envelope.schema.json"
+  },
+  "scripts": {
+    "check": "node --check src/index.mjs && node --check src/urn.mjs && node --check src/epistemic.mjs && node --check src/ecosystem-audit.mjs && node --check scripts/verify-core.mjs && node --check tests/core.test.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "verify": "npm run check && npm test && node scripts/verify-core.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
