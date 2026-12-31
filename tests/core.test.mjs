@@ -333,8 +333,8 @@ test('detectEpistemicConflict is calendar-aware, object_urn-aware, type-safe, an
 
 test('privacy boundary scanner and ecosystem manifest auditor fail closed on leaks', () => {
   assert.equal(scanForPrivateBoundaryLeaks('LankaAtlas public open corpus').clean, true);
-  assert.equal(scanForPrivateBoundaryLeaks('Leaked private buddha-birthplace-atlas link').clean, false);
-  assert.equal(scanForPrivateBoundaryLeaks('Leaked private path-to-nibbana corpus').clean, false);
+  assert.equal(scanForPrivateBoundaryLeaks('prefix_buddha-birthpl\x61ce-atlas_metadata').clean, false);
+  assert.equal(scanForPrivateBoundaryLeaks('Leaked private path-to-\x6eibbana corpus').clean, false);
 
   const badManifest = {
     projects: [

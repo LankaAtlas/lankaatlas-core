@@ -136,3 +136,7 @@
 - **Reversible:** Yes.
 - **Requires Owner Approval:** No.
 - **Implementation Status:** Adopted in Architecture Decisions (`ADR-005`).
+
+### DDL-008 — Public release boundary
+
+Scan tracked inputs and staged assets with one commit-pinned core command. Reject symlinks, common secret formats, restricted names and opaque document uploads. A manifest-only check misses UI links, and copied deny lists drift. Pattern checks cannot establish licensing or detect arbitrary private prose, so new dataset adapters also select named public fields and lock input hashes. Keep restricted examples encoded in scanner tests to avoid publishing literal identifiers.
