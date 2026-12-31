@@ -26,7 +26,7 @@ function lookup({name,arguments:a={}}={}){
   const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
   const rows=[snapshot.reigns,snapshot.dynasties,snapshot.edges][index].filter(({citations,...r})=>
     (!evidence||r.evidence_type===evidence)&&(!relation||r.type===relation)&&fold(Object.values(r).join(' ')).includes(fold(query)))
-  return {tier:'commentarial_chronicle',source:snapshot.source,total:rows.length,offset,items:rows.slice(offset,offset+limit)}
+  return {source:snapshot.source,total:rows.length,offset,items:rows.slice(offset,offset+limit)}
 }
 export default {async fetch(req){
   if(new URL(req.url).pathname!=='/mcp')return new Response(null,{status:404})

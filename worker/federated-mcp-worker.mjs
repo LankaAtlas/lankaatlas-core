@@ -11,11 +11,11 @@
 
 import {
   URN_REGISTRY,
-  resolveUrn,
-  EPISTEMIC_TIERS,
+  resolveUrn } from '../src/urn.mjs';
+import { EPISTEMIC_TIERS,
   validateEvidenceEnvelope,
   detectEpistemicConflict,
-} from '../src/index.mjs';
+} from '../src/epistemic.mjs';
 
 export const PROTOCOL_VERSION = '2024-11-05';
 export const SERVER_INFO = Object.freeze({

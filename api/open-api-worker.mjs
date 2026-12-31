@@ -11,7 +11,8 @@
  */
 
 import evidenceEnvelopeSchema from '../schema/evidence-envelope.schema.json' with { type: 'json' };
-import { URN_REGISTRY, resolveUrn, EPISTEMIC_TIERS } from '../src/index.mjs';
+import { URN_REGISTRY, resolveUrn } from '../src/urn.mjs';
+import { EPISTEMIC_TIERS } from '../src/epistemic.mjs';
 
 const CORS_HEADERS = Object.freeze({
   'access-control-allow-origin': '*',
