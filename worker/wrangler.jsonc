@@ -15,8 +15,14 @@
       "custom_domain": true
     }
   ],
-  "vars": {
-    "LANKA_MCP_UPSTREAM": "https://lanka-atlas-mcp.chamara-iresh.workers.dev/api/mcp",
-    "DHAMMA_MCP_UPSTREAM": "https://dhamma-research-mcp.chamara-iresh.workers.dev/mcp"
-  }
+  "services": [
+    {
+      "binding": "LANKA_MCP",
+      "service": "lanka-atlas-mcp"
+    },
+    {
+      "binding": "DHAMMA_MCP",
+      "service": "dhamma-research-mcp"
+    }
+  ]
 }
