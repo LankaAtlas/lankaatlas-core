@@ -11,7 +11,7 @@
 | DDL-001 | 2026-12-31 | Governance / Repo | Anchor canonical architecture, ledgers, and shared contracts in `LankaAtlas/lankaatlas-core` | Implemented | Yes | No (owner-owned empty core repo) |
 | DDL-002 | 2026-12-31 | Epistemic Integrity | Standardize a 5-tier Epistemic Envelope (`primary_source` through `ai_hypothesis`) with fail-closed promotion gates | Implemented | Yes | Recommended review before cross-repo rollout |
 | DDL-003 | 2026-12-31 | Interoperability | Unify cross-domain URN grammar (`dhamma:*` and `lanka:*`) with deterministic resolution | Implemented | Yes | Recommended review before v1.0 freeze |
-| DDL-004 | 2026-12-31 | Infrastructure / MCP | Resolve `mcp.lankaatlas.org` collision via path-routed federated MCP gateway (`/dhamma/mcp`, `/lanka/mcp`, `/mcp`) | Proposed (contract implemented; routing pending) | Yes | Yes (Cloudflare DNS/Worker route change) |
+| DDL-004 | 2026-12-31 | Infrastructure / MCP | Resolve `mcp.lankaatlas.org` collision via path-routed federated MCP gateway (`/dhamma/mcp`, `/lanka/mcp`, `/mcp`) | Implemented (Worker + tests; Cloudflare deploy pending merge) | Yes | Yes (Cloudflare DNS/Worker route change) |
 | DDL-005 | 2026-12-31 | Engineering / Stack | Zero-dependency Node 22+ ES Modules + JSON Schema Draft 2020-12 for `@lankaatlas/core` | Implemented | Yes | No |
 | DDL-006 | 2026-12-31 | Scientific Integrity | Represent scholarly disagreement as first-class contradiction sets rather than single-truth graph overwrites | Implemented | Yes | No |
 | DDL-007 | 2026-12-31 | UX / Product | Evidence-first 2D/textual inspection as default; reserve 3D constellation views for macro-topology exploration | Adopted (Architecture) | Yes | No |
@@ -84,7 +84,7 @@
 - **Supporting Evidence:** Live `GET https://mcp.lankaatlas.org/health` returned `200 OK` (`service: "lanka-atlas-mcp"`); `GET https://mcp.lankaatlas.org/healthz` returned `405`.
 - **Reversible:** Yes.
 - **Requires Owner Approval:** Yes (modifies production Cloudflare Workers route on `mcp.lankaatlas.org`).
-- **Implementation Status:** Proposed; routing map encoded in `src/urn.mjs` and documented in ADR-003.
+- **Implementation Status:** Implemented (`worker/federated-mcp-worker.mjs`, `worker/wrangler.jsonc`, tested in `tests/federated-mcp.test.mjs`); production Cloudflare Worker deploy pending PR merge and owner deployment trigger.
 
 ---
 
