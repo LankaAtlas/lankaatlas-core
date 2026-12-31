@@ -150,3 +150,23 @@ Remove competing custom domains on both older backends. Keep the graph adapter i
 Import only the URN and epistemic modules at the edge. Cloudflare rejected the package barrel because it included Node crypto from ScholarGuard. Keep verification at build time instead of enabling Node compatibility across the gateway.
 
 Classify each receipt independently and mark calendar estimates as modern scholarship. A single chronicle label would obscure the modern dating sources.
+
+### DDL-011 — Shared research desk
+
+Host the cross-domain desk and HydroHistory on research alongside ScholarGuard, with a dedicated manuscripts origin. Use two static asset deployments from core instead of new repos or a second SPA in maps. Shared browser modules keep styles and exports consistent. A pinned projection replaces request-time fan-out to five endpoints, so search stays local after download at the cost of snapshot freshness. Keep only metadata and source locators. Preserve catalogue slots and sample passage references instead of inferring identities or complete canon coverage.
+
+### DDL-012 — Reading and comparison
+
+Use a warm paper surface, ink-green masthead, copper emphasis, serif headings, system sans controls and tabular numbers. A dark dashboard or decorative parchment would reduce reading contrast or imply facsimile authenticity. Keep the search list beside a record and stack it on narrow screens. Prefer explicit missing strata and linked translations to hiding gaps or grouping translations with originals. Compare structured date fields with EDEL, not arbitrary prose or multi-valued builders. Pair the two published estimates without declaring a winner. A single ordered local pin shelf keeps comparisons and three exports reproducible without accounts or a notebook-management hierarchy.
+
+### DDL-013 — Geography and witnesses
+
+Use the atlas district geometry in an interactive vector map with a linked century filter and equivalent text list instead of remote tiles or 3D. Show modern boundaries for orientation, schematic canals, separate inscription points and chronicle builders only where the graph has links. Keep undated items distinct, including a palm-leaf catalogue exception. Prefer synthetic token pairs and an append-only browser correction history to external IIIF dependencies or simulated scholarly sign-off. Corrections remain local candidates.
+
+### DDL-014 — Paired controls
+
+Use public metadata perturbations and a deterministic deliberately suggestible verifier instead of paid inference or invented model scores. Disclose the rule, denominators and individual outcomes. No claim of isolated human or model evaluation. Keep calculations in the core metric function and show rates with text and bars rather than a composite score.
+
+### DDL-015 — Discovery and reference labels
+
+Put direct desk and map links beside the existing portal directory search, keeping the bilingual directory intact rather than replacing its search. Publish copyable absolute MCP endpoints and count aliases once. Keep the same registry in JSON-LD and crawler guides. Use pinned catalogue links for unverified edition pointers rather than substituting a nearby site reference. Distinguish the upstream atlas file digest from a witness hash and leave mixed source labels explicit.

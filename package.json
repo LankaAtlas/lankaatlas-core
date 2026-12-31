@@ -19,7 +19,8 @@
   "scripts": {
     "check": "node --check src/index.mjs && node --check src/urn.mjs && node --check src/epistemic.mjs && node --check src/ecosystem-audit.mjs && node --check src/scholarguard.mjs && node --check worker/federated-mcp-worker.mjs && node --check api/open-api-worker.mjs && node --check scripts/verify-core.mjs && node --check tests/core.test.mjs && node --check tests/federated-mcp.test.mjs && node --check tests/scholarguard.test.mjs && node --check tests/open-api.test.mjs",
     "test": "node --test tests/*.test.mjs",
-    "verify": "node scripts/privacy.mjs && npm run check && npm test && node scripts/verify-core.mjs"
+    "build": "node scripts/build-views.mjs && node scripts/privacy.mjs out",
+    "verify": "npm run build && node scripts/privacy.mjs && npm run check && npm test && node scripts/verify-core.mjs"
   },
   "engines": {
     "node": ">=22"
