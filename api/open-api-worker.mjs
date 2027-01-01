@@ -38,10 +38,16 @@ const JSONLD_CONTEXT = Object.freeze({
   dhamma: 'https://api.lankaatlas.org/ns/dhamma#',
 });
 
+const DISCOVERY_LINK_HEADER = [
+  '<https://lankaatlas.org/.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"',
+  '<https://api.lankaatlas.org/v1/openapi.json>; rel="service-desc"; type="application/json"',
+  '<https://api.lankaatlas.org/llms.txt>; rel="service-doc"; type="text/plain"',
+].join(', ');
+
 function jsonResponse(payload, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(payload, null, 2), {
     status,
-    headers: { 'content-type': 'application/json; charset=utf-8', ...CORS_HEADERS, ...extraHeaders },
+    headers: { 'content-type': 'application/json; charset=utf-8', ...CORS_HEADERS, link: DISCOVERY_LINK_HEADER, ...extraHeaders },
   });
 }
 
@@ -76,6 +82,7 @@ export function createOpenApiHandler() {
         endpoints: {
           health: 'https://api.lankaatlas.org/health',
           openapi: 'https://api.lankaatlas.org/v1/openapi.json',
+          api_catalog: 'https://lankaatlas.org/.well-known/api-catalog',
           evidence_envelope_schema: 'https://api.lankaatlas.org/schema/evidence-envelope/v1.json',
           urn_registry: 'https://api.lankaatlas.org/urns',
           urn_resolver: 'https://api.lankaatlas.org/resolve?urn=lanka:inscription/lk_vallipuram_epigraphy',
@@ -128,7 +135,7 @@ export function createOpenApiHandler() {
       ].join('\n');
       return new Response(txt, {
         status: 200,
-        headers: { 'content-type': 'text/plain; charset=utf-8', ...CORS_HEADERS },
+        headers: { 'content-type': 'text/plain; charset=utf-8', ...CORS_HEADERS, link: DISCOVERY_LINK_HEADER },
       });
     }
 
@@ -177,7 +184,7 @@ export function createOpenApiHandler() {
       const text = await resp.text();
       return new Response(text, {
         status: resp.status,
-        headers: { 'content-type': 'application/json; charset=utf-8', ...CORS_HEADERS },
+        headers: { 'content-type': 'application/json; charset=utf-8', ...CORS_HEADERS, link: DISCOVERY_LINK_HEADER },
       });
     }
 
