@@ -19,6 +19,12 @@ for (const domain of ["research", "manuscripts"]) {
       : { index: "Witness alignment" };
   for (const [path, title] of Object.entries(pages)) {
     const name = path === "index" ? domain : path;
+    const canonicalPath = path === "index" ? "/" : "/" + path;
+    const canonicalUrl = "https://" + domain + ".lankaatlas.org" + canonicalPath;
+    const metaDesc =
+      domain === "manuscripts"
+        ? "Compare synthetic textual witnesses, inspect uncertain readings, and record scholarly corrections in LankaAtlas."
+        : "Search evidence-grounded Sri Lankan historical records, compare chronicle dates, map ancient waterways, and inspect ScholarGuard verification suites.";
     const nav = [
       ["workspace", "Evidence explorer"],
       ["hydro", "HydroHistory"],
@@ -42,13 +48,23 @@ for (const domain of ["research", "manuscripts"]) {
       .join("");
     writeFileSync(
       dir + "/" + path + ".html",
-      '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
+      '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
         title +
-        ' · LankaAtlas</title><link rel="stylesheet" href="/style.css"><body><a class="skip" href="#main">Skip to content</a><header><div><a class="brand" href="https://lankaatlas.org"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="#efc784" stroke-width="1.6" aria-hidden="true"><path d="M20 4Q6 17 20 32Q34 17 20 4ZM20 32Q2 31 3 12Q16 14 20 32Q24 14 37 12Q38 31 20 32ZM9 36H31"/></svg>LankaAtlas</a><nav>' +
+        ' · LankaAtlas</title><meta name="description" content="' +
+        metaDesc +
+        '"><link rel="canonical" href="' +
+        canonicalUrl +
+        '"><meta property="og:type" content="website"><meta property="og:title" content="' +
+        title +
+        ' · LankaAtlas"><meta property="og:description" content="' +
+        metaDesc +
+        '"><meta property="og:url" content="' +
+        canonicalUrl +
+        '"><link rel="stylesheet" href="/style.css"></head><body><a class="skip" href="#main">Skip to content</a><header><div><a class="brand" href="https://lankaatlas.org"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="#efc784" stroke-width="1.6" aria-hidden="true"><path d="M20 4Q6 17 20 32Q34 17 20 4ZM20 32Q2 31 3 12Q16 14 20 32Q24 14 37 12Q38 31 20 32ZM9 36H31"/></svg>LankaAtlas</a><nav>' +
         nav +
         '</nav></div></header><main id="main"><p class="eyebrow">LankaAtlas &nbsp; / &nbsp; Research desk</p><h1>' +
         title +
-        '</h1><div id="app" aria-busy="true">Loading records…</div></main><footer>Open research · <a href="https://github.com/LankaAtlas/lankaatlas-core">Source &amp; methodology</a> · <a href="https://api.lankaatlas.org/">Public API</a></footer><script type="module" src="/' +
+        '</h1><div id="app" aria-busy="true">Loading records…</div></main><footer>Open research · <a href="https://github.com/LankaAtlas/lankaatlas-core">Source &amp; methodology</a> · <a href="https://api.lankaatlas.org/">Public API</a> · <a href="https://mcp.lankaatlas.org/.well-known/mcp.json">MCP Discovery</a></footer><script type="module" src="/' +
         name +
         '.mjs"></script></body></html>',
     );
@@ -74,10 +90,27 @@ for (const domain of ["research", "manuscripts"]) {
     for (const file of ["urn.mjs", "epistemic.mjs"])
       copyFileSync("src/" + file, dir + "/" + file);
   writeFileSync(
+    dir + "/robots.txt",
+    `User-agent: *\nAllow: /\n\nSitemap: https://${domain}.lankaatlas.org/sitemap.xml\n`,
+  );
+  const sitemapUrls = Object.keys(pages)
+    .map((p) => `  <url><loc>https://${domain}.lankaatlas.org${p === "index" ? "/" : "/" + p}</loc><changefreq>weekly</changefreq></url>`)
+    .join("\n");
+  writeFileSync(
+    dir + "/sitemap.xml",
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls}\n</urlset>\n`,
+  );
+  writeFileSync(
+    dir + "/llms.txt",
+    `# LankaAtlas ${domain === "manuscripts" ? "Witness Alignment" : "ScholarGuard & Evidence Explorer"} (${domain}.lankaatlas.org)\n\nPart of LankaAtlas (https://lankaatlas.org/).\n- Federated MCP: https://mcp.lankaatlas.org/mcp\n- Open API: https://api.lankaatlas.org/\n`,
+  );
+  writeFileSync(
     dir + "/_headers",
     `/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
   Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
   X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 `,

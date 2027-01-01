@@ -17,20 +17,90 @@ import { EPISTEMIC_TIERS,
   detectEpistemicConflict,
 } from '../src/epistemic.mjs';
 
-export const PROTOCOL_VERSION = '2024-11-05';
+export const PROTOCOL_VERSION = '2025-03-26';
+export const SUPPORTED_PROTOCOL_VERSIONS = Object.freeze(['2025-03-26', '2024-11-05']);
 export const SERVER_INFO = Object.freeze({
   name: 'lankaatlas-federated-mcp',
-  version: '0.1.0',
+  version: '0.2.0',
 });
 
 const MAX_BODY_BYTES = 16 * 1024;
 const MAX_RESPONSE_BYTES = 64 * 1024;
 
+const SECURITY_HEADERS = Object.freeze({
+  'strict-transport-security': 'max-age=31536000; includeSubDomains',
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+});
+
 const CORS_HEADERS = Object.freeze({
   'access-control-allow-origin': '*',
   'access-control-allow-methods': 'POST, GET, OPTIONS',
-  'access-control-allow-headers': 'content-type, accept, mcp-protocol-version',
+  'access-control-allow-headers': 'content-type, accept, mcp-protocol-version, mcp-session-id',
   'cache-control': 'no-store',
+  ...SECURITY_HEADERS,
+});
+
+export const EVIDENCE_TAXONOMY = Object.freeze([
+  { id: 'primary_source', label: 'Primary source', stratum: 'primary_source', description: 'Direct surviving historical, epigraphic, archival, or canonical witness.' },
+  { id: 'canonical_text', label: 'Canonical text', stratum: 'primary_source', description: 'Early canonical Pāli Tipiṭaka text pinned to a verified edition (e.g. BJT).' },
+  { id: 'historical_chronicle', label: 'Historical chronicle', stratum: 'commentarial_chronicle', description: 'Traditional Sri Lankan historical chronicle (e.g. Mahāvaṃsa, Dīpavaṃsa).' },
+  { id: 'archaeological_evidence', label: 'Archaeological evidence', stratum: 'primary_source', description: 'Material, architectural, hydraulic, or stratigraphic field evidence.' },
+  { id: 'inscription', label: 'Inscription', stratum: 'primary_source', description: 'Brāhmī, Sinhala, Tamil, or Sanskrit epigraphic witness.' },
+  { id: 'translation', label: 'Translation', stratum: 'translation', description: 'Published translation of a primary or commentarial witness into Sinhala, English, or Tamil.' },
+  { id: 'commentary', label: 'Commentary', stratum: 'commentarial_chronicle', description: 'Traditional Aṭṭhakathā, Ṭīkā, or classical exegetical commentary.' },
+  { id: 'modern_scholarly_interpretation', label: 'Modern scholarly interpretation', stratum: 'modern_scholarship', description: 'Peer-reviewed or modern academic synthesis, clearly separated from canonical evidence.' },
+  { id: 'research_hypothesis', label: 'Research hypothesis', stratum: 'ai_hypothesis', description: 'Provisional research hypothesis requiring primary-source verification.' },
+  { id: 'disputed_claim', label: 'Disputed claim', stratum: 'modern_scholarship', description: 'Claim where primary, chronicle, or scholarly sources explicitly disagree.' },
+  { id: 'unverified_evidence', label: 'Unverified evidence', stratum: 'ai_hypothesis', description: 'Unpinned or unverified assertion quarantined until provenance is established.' },
+]);
+
+export const MCP_DISCOVERY_MANIFEST = Object.freeze({
+  schema_version: '1.0',
+  organization: 'LankaAtlas & DhammaAtlas',
+  website: 'https://lankaatlas.org/',
+  policy: 'Read-only, evidence-grounded MCP endpoints for approved Category A (LankaAtlas) and Category B (DhammaAtlas) public datasets. Independent Category C research platforms are intentionally excluded.',
+  protocol_versions: SUPPORTED_PROTOCOL_VERSIONS,
+  transport: 'streamable-http',
+  endpoints: [
+    {
+      id: 'core',
+      name: 'LankaAtlas Federated Core MCP',
+      category: 'A',
+      url: 'https://mcp.lankaatlas.org/mcp',
+      description: 'URN resolution, evidence taxonomy, Epistemic Envelope validation, and EDEL contradiction detection.',
+    },
+    {
+      id: 'lanka',
+      name: 'Lanka Atlas Historical Geography MCP',
+      category: 'A',
+      url: 'https://mcp.lankaatlas.org/lanka/mcp',
+      description: '100 verified Sri Lankan historical sites, routes, epigraphy, and hydraulic cascades.',
+    },
+    {
+      id: 'dhamma',
+      name: 'DhammaAtlas Research MCP',
+      category: 'B',
+      url: 'https://mcp.lankaatlas.org/dhamma/mcp',
+      description: 'Dhamma Ontology, Tipiṭaka Cosmos, Jātaka Cosmos, Buddhist Historical Atlas, and quote verification.',
+    },
+    {
+      id: 'inscriptions',
+      name: 'Sri Lankan Inscriptions MCP',
+      category: 'A',
+      url: 'https://mcp.lankaatlas.org/inscriptions/mcp',
+      description: 'Verified Sri Lankan epigraphic corpus (lanka:inscription/*).',
+    },
+    {
+      id: 'chronicles',
+      name: 'Mahāvaṃsa & Chronicles MCP',
+      category: 'A',
+      url: 'https://mcp.lankaatlas.org/chronicles/mcp',
+      description: 'Mahāvaṃsa monarchs, dynasties, nullable dates, and chronicle provenance receipts.',
+    },
+  ],
 });
 
 export const CORE_TOOLS = Object.freeze([
@@ -78,6 +148,12 @@ export const CORE_TOOLS = Object.freeze([
       },
       additionalProperties: false,
     },
+  },
+  {
+    name: 'get_evidence_taxonomy',
+    description: 'Return the standardized 11-class LankaAtlas & DhammaAtlas evidence taxonomy mapped to the 5 epistemic strata and separation rules.',
+    annotations: { readOnlyHint: true, idempotentHint: true },
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
 ]);
 
@@ -130,6 +206,17 @@ function callCoreTool(name, args = {}) {
   if (name === 'detect_epistemic_conflicts') {
     return { conflicts: detectEpistemicConflict(args?.envelopes) };
   }
+  if (name === 'get_evidence_taxonomy') {
+    return {
+      epistemic_strata: [...EPISTEMIC_TIERS],
+      evidence_classes: EVIDENCE_TAXONOMY,
+      separation_rules: [
+        'Never present a modern interpretation as canonical evidence.',
+        'Preserve distinctions between canonical Pāli, Sinhala translations, traditional commentaries, and modern expositions.',
+        'Where sources disagree, expose the disagreement rather than silently resolving it.',
+      ],
+    };
+  }
   throw new Error(`Unknown core tool: "${name}"`);
 }
 
@@ -142,11 +229,15 @@ function dispatchCoreJsonRpc(req) {
     return null;
   }
   if (method === 'initialize') {
+    const requestedVersion = params?.protocolVersion;
+    const negotiated = SUPPORTED_PROTOCOL_VERSIONS.includes(requestedVersion)
+      ? requestedVersion
+      : PROTOCOL_VERSION;
     return {
       jsonrpc: '2.0',
       id,
       result: {
-        protocolVersion: PROTOCOL_VERSION,
+        protocolVersion: negotiated,
         capabilities: { tools: {} },
         serverInfo: SERVER_INFO,
       },
@@ -215,6 +306,42 @@ export function createFederatedMcpHandler({ fetchImpl = fetch } = {}) {
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
+    if (request.method === 'GET' && url.pathname === '/.well-known/mcp.json') {
+      return jsonResponse(MCP_DISCOVERY_MANIFEST, 200, {
+        'cache-control': 'public, max-age=300',
+      });
+    }
+
+    if (request.method === 'GET' && url.pathname === '/llms.txt') {
+      const llmsText = [
+        '# LankaAtlas & DhammaAtlas Federated MCP Gateway (mcp.lankaatlas.org)',
+        '',
+        'Read-only Streamable HTTP Model Context Protocol (MCP) endpoints supporting evidence-grounded retrieval and citation verification.',
+        '',
+        '## Approved Public MCP Endpoints (Category A & B)',
+        '- Core (URN, taxonomy, epistemic validation, conflict detection): https://mcp.lankaatlas.org/mcp',
+        '- Lanka Atlas (100 Sri Lankan historical sites, routes, cascades): https://mcp.lankaatlas.org/lanka/mcp',
+        '- DhammaAtlas (Ontology, Tipiṭaka, Jātaka, Historical Atlas, quote verification): https://mcp.lankaatlas.org/dhamma/mcp',
+        '- Inscriptions (Sri Lankan epigraphic corpus): https://mcp.lankaatlas.org/inscriptions/mcp',
+        '- Chronicles (Mahāvaṃsa monarchs, dynasties, receipts): https://mcp.lankaatlas.org/chronicles/mcp',
+        '',
+        '## Machine-Readable Discovery',
+        '- MCP manifest: https://mcp.lankaatlas.org/.well-known/mcp.json',
+        '- Health & route status: https://mcp.lankaatlas.org/health',
+        '- Open API: https://api.lankaatlas.org/',
+        '- Main Portal: https://lankaatlas.org/',
+        '',
+      ].join('\n');
+      return new Response(llmsText, {
+        status: 200,
+        headers: {
+          'content-type': 'text/plain; charset=utf-8',
+          ...CORS_HEADERS,
+          'cache-control': 'public, max-age=300',
+        },
+      });
     }
 
     if (request.method === 'GET' && (url.pathname === '/' || url.pathname === '/health' || url.pathname === '/healthz')) {
