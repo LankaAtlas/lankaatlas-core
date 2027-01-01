@@ -9,6 +9,7 @@
  *   - POST /dhamma/mcp        -> Proxies to Dhamma Research MCP (Ontology, Tipitaka, Jataka, Historical Atlas)
  */
 
+import { agentCard, dispatchAgent } from './evidence-agent.mjs';
 import {
   URN_REGISTRY,
   resolveUrn } from '../src/urn.mjs';
@@ -38,7 +39,7 @@ const SECURITY_HEADERS = Object.freeze({
 const CORS_HEADERS = Object.freeze({
   'access-control-allow-origin': '*',
   'access-control-allow-methods': 'POST, GET, OPTIONS',
-  'access-control-allow-headers': 'content-type, accept, mcp-protocol-version, mcp-session-id',
+  'access-control-allow-headers': 'content-type, accept, a2a-version, mcp-protocol-version, mcp-session-id',
   'cache-control': 'no-store',
   ...SECURITY_HEADERS,
 });
@@ -337,6 +338,18 @@ export function createFederatedMcpHandler({ fetchImpl = fetch } = {}) {
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
+    if (url.pathname === '/a2a') {
+      if (request.method !== 'POST') return jsonResponse({ error: 'Use POST' }, 405, { allow: 'POST, OPTIONS' });
+      const body = await readBoundedJsonBody(request);
+      if (body.errorResponse) return body.errorResponse;
+      return jsonResponse(dispatchAgent(body.parsed, request.headers.get('a2a-version')), 200, {
+        link: '<https://mcp.lankaatlas.org/.well-known/agent-card.json>; rel="service-desc"; type="application/json"',
+      });
+    }
+    if (request.method === 'GET' && url.pathname === '/.well-known/agent-card.json') {
+      return jsonResponse(agentCard, 200, { 'cache-control': 'public, max-age=300' });
     }
 
     if (request.method === 'GET' && ['/mcp/server-card', '/.well-known/mcp/server-card.json'].includes(url.pathname)) {
