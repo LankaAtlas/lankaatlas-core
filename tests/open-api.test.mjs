@@ -47,3 +47,14 @@ test('api.lankaatlas.org Open API Worker serves catalog, JSON Schema, URN resolv
   const postRes = await handler(new Request('https://api.lankaatlas.org/', { method: 'POST' }), mockEnv);
   assert.equal(postRes.status, 405);
 });
+
+test('REST discovery links match the public OpenAPI and retain CORS', async () => {
+  for (const path of ['/', '/v1/openapi.json', '/llms.txt']) {
+    const res = await createOpenApiHandler()(new Request('https://api.lankaatlas.org' + path));
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('access-control-allow-origin'), '*');
+    for (const rel of ['api-catalog', 'service-desc', 'service-doc']) {
+      assert.ok(res.headers.get('link').includes('rel="' + rel + '"'));
+    }
+  }
+});

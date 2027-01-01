@@ -58,19 +58,44 @@ export const EVIDENCE_TAXONOMY = Object.freeze([
 ]);
 
 export const MCP_DISCOVERY_MANIFEST = Object.freeze({
+  $schema: 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',
+  version: SERVER_INFO.version,
   schema_version: '1.0',
+  protocolVersion: PROTOCOL_VERSION,
+  protocol_versions: SUPPORTED_PROTOCOL_VERSIONS,
+  name: 'org.lankaatlas/' + SERVER_INFO.name,
+  serverInfo: {
+    name: SERVER_INFO.name,
+    title: 'LankaAtlas & DhammaAtlas Federated MCP',
+    version: SERVER_INFO.version,
+  },
   organization: 'LankaAtlas & DhammaAtlas',
   website: 'https://lankaatlas.org/',
-  policy: 'Read-only, evidence-grounded MCP endpoints for approved Category A (LankaAtlas) and Category B (DhammaAtlas) public datasets. Independent Category C research platforms are intentionally excluded.',
-  protocol_versions: SUPPORTED_PROTOCOL_VERSIONS,
+  description: 'Resolve research URNs, inspect evidence classes and check scholarly claims for conflicts.',
+  documentationUrl: 'https://lankaatlas.org/llms.txt',
+  authDocumentationUrl: 'https://lankaatlas.org/auth.md',
+  policy: 'Read-only, evidence-grounded MCP endpoints for approved Category A (LankaAtlas) and Category B (DhammaAtlas) public datasets. Private/quarantined research is strictly excluded.',
   transport: 'streamable-http',
+  remotes: [{
+    type: 'streamable-http',
+    url: 'https://mcp.lankaatlas.org/mcp',
+    supportedProtocolVersions: SUPPORTED_PROTOCOL_VERSIONS,
+  }],
+  authentication: {
+    required: false,
+    type: 'none',
+    documentation: 'https://lankaatlas.org/auth.md',
+  },
+  capabilities: {
+    tools: {},
+  },
   endpoints: [
     {
       id: 'core',
       name: 'LankaAtlas Federated Core MCP',
       category: 'A',
       url: 'https://mcp.lankaatlas.org/mcp',
-      description: 'URN resolution, evidence taxonomy, Epistemic Envelope validation, and EDEL contradiction detection.',
+      description: 'URN resolution, 11-class evidence taxonomy, Epistemic Envelope validation, and EDEL contradiction detection.',
     },
     {
       id: 'lanka',
@@ -102,6 +127,12 @@ export const MCP_DISCOVERY_MANIFEST = Object.freeze({
     },
   ],
 });
+
+const DISCOVERY_LINK_HEADER = [
+  '<https://lankaatlas.org/.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"',
+  '<https://mcp.lankaatlas.org/.well-known/mcp.json>; rel="service-desc"; type="application/json"',
+  '<https://mcp.lankaatlas.org/llms.txt>; rel="service-doc"; type="text/plain"',
+].join(', ');
 
 export const CORE_TOOLS = Object.freeze([
   {
@@ -308,9 +339,19 @@ export function createFederatedMcpHandler({ fetchImpl = fetch } = {}) {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
 
-    if (request.method === 'GET' && url.pathname === '/.well-known/mcp.json') {
-      return jsonResponse(MCP_DISCOVERY_MANIFEST, 200, {
+    if (request.method === 'GET' && ['/mcp/server-card', '/.well-known/mcp/server-card.json'].includes(url.pathname)) {
+      const { $schema, name, description, version, remotes, website } = MCP_DISCOVERY_MANIFEST;
+      return jsonResponse({ $schema, name, description, version, remotes, websiteUrl: website }, 200, {
+        'content-type': 'application/mcp-server-card+json',
         'cache-control': 'public, max-age=300',
+        link: DISCOVERY_LINK_HEADER,
+      });
+    }
+
+    if (request.method === 'GET' && url.pathname === '/.well-known/mcp.json') {
+      return jsonResponse({ ...MCP_DISCOVERY_MANIFEST, tools: CORE_TOOLS }, 200, {
+        'cache-control': 'public, max-age=300',
+        link: DISCOVERY_LINK_HEADER,
       });
     }
 
@@ -372,7 +413,7 @@ export function createFederatedMcpHandler({ fetchImpl = fetch } = {}) {
           inscriptions: env.INSCRIPTION_MCP ? 'service_binding' : (env.INSCRIPTION_MCP_UPSTREAM ? 'http_proxy' : 'unconfigured'),
         },
         core_tool_count: CORE_TOOLS.length,
-      });
+      }, 200, { link: DISCOVERY_LINK_HEADER });
     }
 
     // Core federated MCP endpoint
@@ -390,7 +431,7 @@ export function createFederatedMcpHandler({ fetchImpl = fetch } = {}) {
       if (reply === null) {
         return new Response(null, { status: 202, headers: CORS_HEADERS });
       }
-      return jsonResponse(reply, 200, { 'x-lankaatlas-federated-route': 'core' });
+      return jsonResponse(reply, 200, { link: DISCOVERY_LINK_HEADER, 'x-lankaatlas-federated-route': 'core' });
     }
 
     // Proxied domain MCP routes (prefers zero-hop Cloudflare Service Bindings, falls back to HTTPS URL)
@@ -454,6 +495,7 @@ export function createFederatedMcpHandler({ fetchImpl = fetch } = {}) {
         headers: {
           'content-type': upstreamResp.headers.get('content-type') || 'application/json; charset=utf-8',
           ...CORS_HEADERS,
+          link: DISCOVERY_LINK_HEADER,
           'x-lankaatlas-federated-route': target.name,
         },
       });

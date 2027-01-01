@@ -42,9 +42,22 @@ test('federated /mcp handles initialize, tools/list, resolve_urn, and validate_e
   const wellKnown = await handler(new Request('https://mcp.lankaatlas.org/.well-known/mcp.json', { method: 'GET' }));
   assert.equal(wellKnown.status, 200);
   const manifest = await wellKnown.json();
+  assert.equal(manifest.name, 'org.lankaatlas/lankaatlas-federated-mcp');
+  assert.equal(manifest.serverInfo.name, 'lankaatlas-federated-mcp');
+  assert.equal(manifest.transport, 'streamable-http');
+  assert.equal(manifest.authentication.required, false);
   assert.equal(manifest.endpoints.length, 5);
+  assert.match(wellKnown.headers.get('link') || '', /rel="api-catalog"/);
   assert.equal(scanForPrivateBoundaryLeaks(JSON.stringify(manifest)).clean, true);
+
+  const serverCard = await handler(new Request('https://mcp.lankaatlas.org/.well-known/mcp/server-card.json', { method: 'GET' }));
+  assert.equal(serverCard.status, 200);
+  const card = await serverCard.json();
+  assert.equal(card.name, manifest.name);
+  assert.equal(card.version, manifest.serverInfo.version);
+  assert.equal(card.remotes[0].url, manifest.endpoints[0].url);
   assert.ok(!JSON.stringify(manifest).toLowerCase().includes('puredhamma'));
+  assert.deepEqual(await (await handler(new Request('https://mcp.lankaatlas.org/mcp/server-card'))).json(), card);
 
   const taxRes = await handler(
     new Request('https://mcp.lankaatlas.org/mcp', {
