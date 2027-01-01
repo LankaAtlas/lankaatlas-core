@@ -1,3 +1,4 @@
+import { portalDiscovery, wantsMarkdown, serviceSitemap } from '../worker/shared-discovery.mjs';
 /**
  * Zero-dependency Public Open API & URN/Schema Resolver Worker for api.lankaatlas.org.
  *
@@ -39,6 +40,7 @@ const JSONLD_CONTEXT = Object.freeze({
 });
 
 const DISCOVERY_LINK_HEADER = [
+  '<https://lankaatlas.org/.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/ai-catalog+json"',
   '<https://lankaatlas.org/.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"',
   '<https://api.lankaatlas.org/v1/openapi.json>; rel="service-desc"; type="application/json"',
   '<https://api.lankaatlas.org/llms.txt>; rel="service-doc"; type="text/plain"',
@@ -58,6 +60,12 @@ export function createOpenApiHandler() {
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
+    const shared = portalDiscovery(request, env, url.pathname);
+    if (shared) return shared;
+    if (request.method === 'GET' && url.pathname === '/sitemap.xml') {
+      return serviceSitemap('api', ['/', '/llms.txt', '/v1/openapi.json', '/urns', '/schema/evidence-envelope/v1.json'], CORS_HEADERS);
+    }
+    const markdown = request.method === 'GET' && url.pathname === '/' && wantsMarkdown(request);
     if (request.method !== 'GET') {
       return jsonResponse({ error: 'Public Open API is read-only (GET only).' }, 405, { allow: 'GET, OPTIONS' });
     }
@@ -72,7 +80,7 @@ export function createOpenApiHandler() {
       });
     }
 
-    if (url.pathname === '/') {
+    if (url.pathname === '/' && !markdown) {
       return jsonResponse({
         '@context': JSONLD_CONTEXT,
         service: 'lankaatlas-open-api',
@@ -91,7 +99,7 @@ export function createOpenApiHandler() {
           mcp_discovery: 'https://mcp.lankaatlas.org/.well-known/mcp.json',
         },
         epistemic_tiers: [...EPISTEMIC_TIERS],
-      });
+      }, 200, { vary: 'Accept' });
     }
 
     if (url.pathname === '/v1/openapi.json' || url.pathname === '/openapi.json') {
@@ -121,7 +129,7 @@ export function createOpenApiHandler() {
       });
     }
 
-    if (url.pathname === '/llms.txt') {
+    if ((url.pathname === '/llms.txt' || markdown)) {
       const txt = [
         '# LankaAtlas Open API (api.lankaatlas.org)',
         '',
@@ -135,7 +143,8 @@ export function createOpenApiHandler() {
       ].join('\n');
       return new Response(txt, {
         status: 200,
-        headers: { 'content-type': 'text/plain; charset=utf-8', ...CORS_HEADERS, link: DISCOVERY_LINK_HEADER },
+        headers: { ...CORS_HEADERS, link: DISCOVERY_LINK_HEADER, vary: 'Accept',
+          'content-type': markdown ? 'text/markdown; charset=utf-8' : 'text/plain; charset=utf-8' },
       });
     }
 

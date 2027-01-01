@@ -1,3 +1,4 @@
+import { portalDiscovery, wantsMarkdown, serviceSitemap } from './shared-discovery.mjs';
 /**
  * Zero-dependency Federated Read-Only MCP Gateway Worker for mcp.lankaatlas.org.
  *
@@ -130,6 +131,7 @@ export const MCP_DISCOVERY_MANIFEST = Object.freeze({
 });
 
 const DISCOVERY_LINK_HEADER = [
+  '<https://lankaatlas.org/.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/ai-catalog+json"',
   '<https://lankaatlas.org/.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"',
   '<https://mcp.lankaatlas.org/.well-known/mcp.json>; rel="service-desc"; type="application/json"',
   '<https://mcp.lankaatlas.org/llms.txt>; rel="service-doc"; type="text/plain"',
@@ -368,7 +370,13 @@ export function createFederatedMcpHandler({ fetchImpl = fetch } = {}) {
       });
     }
 
-    if (request.method === 'GET' && url.pathname === '/llms.txt') {
+    const shared = portalDiscovery(request, env, url.pathname);
+    if (shared) return shared;
+    if (request.method === 'GET' && url.pathname === '/sitemap.xml') {
+      return serviceSitemap('mcp', ['/', '/llms.txt', '/.well-known/mcp.json', '/.well-known/agent-card.json'], CORS_HEADERS);
+    }
+    const markdown = request.method === 'GET' && url.pathname === '/' && wantsMarkdown(request);
+    if (request.method === 'GET' && (url.pathname === '/llms.txt' || markdown)) {
       const llmsText = [
         '# LankaAtlas & DhammaAtlas Federated MCP Gateway (mcp.lankaatlas.org)',
         '',
@@ -391,7 +399,8 @@ export function createFederatedMcpHandler({ fetchImpl = fetch } = {}) {
       return new Response(llmsText, {
         status: 200,
         headers: {
-          'content-type': 'text/plain; charset=utf-8',
+          'content-type': markdown ? 'text/markdown; charset=utf-8' : 'text/plain; charset=utf-8',
+          vary: 'Accept', link: DISCOVERY_LINK_HEADER,
           ...CORS_HEADERS,
           'cache-control': 'public, max-age=300',
         },
@@ -426,7 +435,7 @@ export function createFederatedMcpHandler({ fetchImpl = fetch } = {}) {
           inscriptions: env.INSCRIPTION_MCP ? 'service_binding' : (env.INSCRIPTION_MCP_UPSTREAM ? 'http_proxy' : 'unconfigured'),
         },
         core_tool_count: CORE_TOOLS.length,
-      }, 200, { link: DISCOVERY_LINK_HEADER });
+      }, 200, { link: DISCOVERY_LINK_HEADER, vary: 'Accept' });
     }
 
     // Core federated MCP endpoint

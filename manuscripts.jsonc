@@ -7,7 +7,14 @@
     "binding": "ASSETS",
     "run_worker_first": [
       "/",
-      "/index.html"
+      "/index.html",
+      "/.well-known/api-catalog",
+      "/.well-known/ai-catalog.json",
+      "/.well-known/agent-card.json",
+      "/.well-known/agent-skills/index.json",
+      "/.well-known/mcp/server-card.json",
+      "/.well-known/search",
+      "/auth.md"
     ]
   },
   "routes": [
@@ -16,5 +23,11 @@
       "custom_domain": true
     }
   ],
-  "main": "./worker/research-views.mjs"
+  "main": "./worker/research-views.mjs",
+  "services": [
+    {
+      "binding": "PORTAL",
+      "service": "lankaatlas-portal"
+    }
+  ]
 }

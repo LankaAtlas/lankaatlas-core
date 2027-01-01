@@ -19,6 +19,10 @@
     {
       "binding": "INSCRIPTION_MCP",
       "service": "lankaatlas-inscription-mcp"
+    },
+    {
+      "binding": "PORTAL",
+      "service": "lankaatlas-portal"
     }
   ]
 }

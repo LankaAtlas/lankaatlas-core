@@ -31,6 +31,10 @@
     {
       "binding": "CHRONICLE_MCP",
       "service": "mahavamsa-graph-mcp"
+    },
+    {
+      "binding": "PORTAL",
+      "service": "lankaatlas-portal"
     }
   ]
 }
