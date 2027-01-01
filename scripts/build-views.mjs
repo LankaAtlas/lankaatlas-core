@@ -68,6 +68,24 @@ for (const domain of ["research", "manuscripts"]) {
         name +
         '.mjs"></script></body></html>',
     );
+    const scope = {
+      research: "ScholarGuard checks evidence handling against deterministic controls. Scores describe consistency, not historical truth. [Control metrics](/metrics.json)",
+      workspace: "Compare catalogue records by citation and evidence type. Keep chronicles, inscriptions and canonical references separate. Dataset digests identify normalized inputs, not primary editions. [Public catalogue](/catalogue.json)",
+      hydro: "Explore historical water systems and uncertain dates. Canals are schematic and markers do not establish historical locations. [Map records](/hydro.json)",
+      manuscripts: "Compare synthetic witnesses and uncertain readings. This demonstration is not a critical edition. Personal corrections stay local and are absent from this representation.",
+    };
+    writeFileSync(
+      dir + (path === "index" ? "/llms.txt" : "/" + path + ".md"),
+      [
+        "# " + title,
+        "Canonical URL: " + canonicalUrl,
+        scope[name],
+        ...Object.entries(pages).filter(([p]) => p !== path).map(([p, label]) =>
+          "[" + label + "](" + (p === "index" ? "/" : "/" + p) + ")"),
+        "[Sources and methodology](https://github.com/LankaAtlas/lankaatlas-core/tree/main/views)",
+        "[Public API](https://api.lankaatlas.org/) · [Federated MCP](https://mcp.lankaatlas.org/.well-known/mcp.json)",
+      ].join("\n\n") + "\n",
+    );
     copyFileSync("views/" + name + ".mjs", dir + "/" + name + ".mjs");
   }
   for (const file of [
@@ -99,10 +117,6 @@ for (const domain of ["research", "manuscripts"]) {
   writeFileSync(
     dir + "/sitemap.xml",
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls}\n</urlset>\n`,
-  );
-  writeFileSync(
-    dir + "/llms.txt",
-    `# LankaAtlas ${domain === "manuscripts" ? "Witness Alignment" : "ScholarGuard & Evidence Explorer"} (${domain}.lankaatlas.org)\n\nPart of LankaAtlas (https://lankaatlas.org/).\n- Federated MCP: https://mcp.lankaatlas.org/mcp\n- Open API: https://api.lankaatlas.org/\n`,
   );
   writeFileSync(
     dir + "/_headers",
