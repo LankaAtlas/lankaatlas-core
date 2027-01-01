@@ -14,11 +14,20 @@ import evidenceEnvelopeSchema from '../schema/evidence-envelope.schema.json' wit
 import { URN_REGISTRY, resolveUrn } from '../src/urn.mjs';
 import { EPISTEMIC_TIERS } from '../src/epistemic.mjs';
 
+const SECURITY_HEADERS = Object.freeze({
+  'strict-transport-security': 'max-age=31536000; includeSubDomains',
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+});
+
 const CORS_HEADERS = Object.freeze({
   'access-control-allow-origin': '*',
   'access-control-allow-methods': 'GET, OPTIONS',
   'access-control-allow-headers': 'content-type, accept',
   'cache-control': 'public, max-age=300',
+  ...SECURITY_HEADERS,
 });
 
 const JSONLD_CONTEXT = Object.freeze({
@@ -66,13 +75,60 @@ export function createOpenApiHandler() {
         license: 'MIT',
         endpoints: {
           health: 'https://api.lankaatlas.org/health',
+          openapi: 'https://api.lankaatlas.org/v1/openapi.json',
           evidence_envelope_schema: 'https://api.lankaatlas.org/schema/evidence-envelope/v1.json',
           urn_registry: 'https://api.lankaatlas.org/urns',
           urn_resolver: 'https://api.lankaatlas.org/resolve?urn=lanka:inscription/lk_vallipuram_epigraphy',
           inscriptions: 'https://api.lankaatlas.org/inscriptions',
           federated_mcp: 'https://mcp.lankaatlas.org/mcp',
+          mcp_discovery: 'https://mcp.lankaatlas.org/.well-known/mcp.json',
         },
         epistemic_tiers: [...EPISTEMIC_TIERS],
+      });
+    }
+
+    if (url.pathname === '/v1/openapi.json' || url.pathname === '/openapi.json') {
+      return jsonResponse({
+        openapi: '3.1.0',
+        info: {
+          title: 'LankaAtlas Public Open API',
+          version: '0.2.0',
+          description: 'Read-only, evidence-grounded Open API for LankaAtlas URN resolution, Epistemic Evidence Envelope schemas, and verified Sri Lankan epigraphy.',
+          license: { name: 'MIT', url: 'https://opensource.org/licenses/MIT' },
+        },
+        servers: [{ url: 'https://api.lankaatlas.org' }],
+        paths: {
+          '/': { get: { summary: 'Open API catalog and discovery links', responses: { '200': { description: 'Catalog JSON-LD document' } } } },
+          '/health': { get: { summary: 'Service health check', responses: { '200': { description: 'Health status' } } } },
+          '/schema/evidence-envelope/v1.json': { get: { summary: 'JSON Schema Draft 2020-12 Epistemic Evidence Envelope', responses: { '200': { description: 'JSON Schema' } } } },
+          '/urns': { get: { summary: 'Complete URN namespace registry', responses: { '200': { description: 'URN registry JSON-LD' } } } },
+          '/resolve': {
+            get: {
+              summary: 'Deterministic URN resolver',
+              parameters: [{ name: 'urn', in: 'query', required: true, schema: { type: 'string' } }],
+              responses: { '200': { description: 'Resolved URN with PROV-O / CIDOC-CRM context' }, '400': { description: 'Invalid or missing URN' } },
+            },
+          },
+          '/inscriptions': { get: { summary: 'Verified Sri Lankan epigraphy dataset', responses: { '200': { description: 'Inscriptions JSON dataset' } } } },
+        },
+      });
+    }
+
+    if (url.pathname === '/llms.txt') {
+      const txt = [
+        '# LankaAtlas Open API (api.lankaatlas.org)',
+        '',
+        'Read-only JSON-LD API for URN resolution, Epistemic Evidence Envelope schemas, and verified epigraphy.',
+        '',
+        '- OpenAPI 3.1 Spec: https://api.lankaatlas.org/v1/openapi.json',
+        '- URN Registry: https://api.lankaatlas.org/urns',
+        '- Evidence Envelope Schema: https://api.lankaatlas.org/schema/evidence-envelope/v1.json',
+        '- Federated MCP Discovery: https://mcp.lankaatlas.org/.well-known/mcp.json',
+        '',
+      ].join('\n');
+      return new Response(txt, {
+        status: 200,
+        headers: { 'content-type': 'text/plain; charset=utf-8', ...CORS_HEADERS },
       });
     }
 

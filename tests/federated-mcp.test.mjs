@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createFederatedMcpHandler, CORE_TOOLS } from '../worker/federated-mcp-worker.mjs';
+import { scanForPrivateBoundaryLeaks } from '../src/ecosystem-audit.mjs';
 
 const VALID_SHA = 'b'.repeat(64);
 
@@ -33,7 +34,33 @@ test('federated /mcp handles initialize, tools/list, resolve_urn, and validate_e
   );
   assert.equal(listRes.status, 200);
   const listJson = await listRes.json();
-  assert.equal(listJson.result.tools.length, 4);
+  assert.equal(listJson.result.tools.length, CORE_TOOLS.length);
+  assert.ok(listJson.result.tools.some((t) => t.name === 'get_evidence_taxonomy'));
+  assert.equal(listRes.headers.get('x-content-type-options'), 'nosniff');
+  assert.match(listRes.headers.get('strict-transport-security') || '', /max-age=31536000/);
+
+  const wellKnown = await handler(new Request('https://mcp.lankaatlas.org/.well-known/mcp.json', { method: 'GET' }));
+  assert.equal(wellKnown.status, 200);
+  const manifest = await wellKnown.json();
+  assert.equal(manifest.endpoints.length, 5);
+  assert.equal(scanForPrivateBoundaryLeaks(JSON.stringify(manifest)).clean, true);
+  assert.ok(!JSON.stringify(manifest).toLowerCase().includes('puredhamma'));
+
+  const taxRes = await handler(
+    new Request('https://mcp.lankaatlas.org/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 20,
+        method: 'tools/call',
+        params: { name: 'get_evidence_taxonomy', arguments: {} },
+      }),
+    })
+  );
+  assert.equal(taxRes.status, 200);
+  const taxPayload = JSON.parse((await taxRes.json()).result.content[0].text);
+  assert.equal(taxPayload.evidence_classes.length, 11);
 
   const urnRes = await handler(
     new Request('https://mcp.lankaatlas.org/mcp', {
